@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,310 +7,66 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #0f1117;
-      color: #e8e6e0;
-      min-height: 100vh;
-      padding: 24px;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-    header h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #fff;
-    }
-    header .badge {
-      background: #1D9E75;
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 99px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-    header .date {
-      margin-left: auto;
-      font-size: 0.8rem;
-      color: #6b6b6b;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    /* === LEFT PANEL === */
-    .panel {
-      background: #1a1d27;
-      border: 1px solid #2a2d3a;
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .panel-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #555;
-      margin-bottom: 18px;
-    }
-
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e8e6e0; min-height: 100vh; padding: 24px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    header h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    header .badge { background: #1D9E75; color: #fff; font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; letter-spacing: 0.05em; text-transform: uppercase; }
+    header .date { margin-left: auto; font-size: 0.8rem; color: #6b6b6b; }
+    .save-toast { position: fixed; bottom: 20px; right: 20px; background: #1D9E75; color: #fff; font-size: 0.78rem; font-weight: 600; padding: 8px 16px; border-radius: 99px; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; z-index: 999; }
+    .save-toast.show { opacity: 1; }
+    .layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+    .panel { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 14px; padding: 20px; }
+    .panel-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #555; margin-bottom: 18px; }
     .slider-group { margin-bottom: 20px; }
-    .slider-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 7px;
-    }
-    .slider-label span:first-child {
-      font-size: 0.82rem;
-      color: #b0aead;
-      font-weight: 500;
-    }
-    .slider-label .val {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #378ADD;
-    }
-    input[type=range] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 5px;
-      border-radius: 99px;
-      background: #2e3140;
-      outline: none;
-      cursor: pointer;
-    }
-    input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #378ADD;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
+    .slider-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+    .slider-label span:first-child { font-size: 0.82rem; color: #b0aead; font-weight: 500; }
+    .slider-label .val { font-size: 1rem; font-weight: 700; color: #378ADD; }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 99px; background: #2e3140; outline: none; cursor: pointer; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #378ADD; cursor: pointer; transition: transform 0.1s; }
     input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
-
-    .divider {
-      border: none;
-      border-top: 1px solid #2a2d3a;
-      margin: 20px 0;
-    }
-
-    .fibo-group { }
-    .fibo-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #555;
-      margin-bottom: 12px;
-    }
-    .fibo-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .fibo-name {
-      font-size: 0.82rem;
-      color: #b0aead;
-      font-weight: 600;
-      width: 50px;
-    }
-    .fibo-amount {
-      font-size: 0.78rem;
-      color: #6b6b6b;
-      flex: 1;
-      padding-left: 8px;
-    }
-    .toggle-btn {
-      border: none;
-      border-radius: 99px;
-      padding: 5px 14px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s;
-      letter-spacing: 0.04em;
-    }
-    .toggle-btn.placed {
-      background: #1D9E75;
-      color: #fff;
-    }
-    .toggle-btn.not-placed {
-      background: #2a2d3a;
-      color: #6b6b6b;
-    }
-
-    /* === RIGHT PANEL === */
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .cards-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-    .card {
-      background: #1a1d27;
-      border: 1px solid #2a2d3a;
-      border-radius: 14px;
-      padding: 16px 18px;
-    }
-    .card-label {
-      font-size: 0.72rem;
-      color: #555;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-    .card-value {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1;
-      margin-bottom: 10px;
-    }
+    .divider { border: none; border-top: 1px solid #2a2d3a; margin: 20px 0; }
+    .fibo-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #555; margin-bottom: 12px; }
+    .fibo-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .fibo-name { font-size: 0.82rem; color: #b0aead; font-weight: 600; width: 50px; }
+    .fibo-amount { font-size: 0.78rem; color: #6b6b6b; flex: 1; padding-left: 8px; }
+    .toggle-btn { border: none; border-radius: 99px; padding: 5px 14px; font-size: 0.73rem; font-weight: 700; cursor: pointer; transition: all 0.18s; letter-spacing: 0.04em; }
+    .toggle-btn.placed { background: #1D9E75; color: #fff; }
+    .toggle-btn.not-placed { background: #2a2d3a; color: #6b6b6b; }
+    .right-col { display: flex; flex-direction: column; gap: 16px; }
+    .cards-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 14px; padding: 16px 18px; }
+    .card-label { font-size: 0.72rem; color: #555; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+    .card-value { font-size: 1.5rem; font-weight: 800; color: #fff; line-height: 1; margin-bottom: 10px; }
     .card-value.green { color: #1D9E75; }
-    .card-value.blue  { color: #378ADD; }
+    .card-value.blue { color: #378ADD; }
     .card-value.orange { color: #e6a33a; }
-
-    .progress-bar-bg {
-      height: 5px;
-      background: #2e3140;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      border-radius: 99px;
-      transition: width 0.35s ease;
-    }
+    .progress-bar-bg { height: 5px; background: #2e3140; border-radius: 99px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
     .progress-bar-fill.green { background: #1D9E75; }
-    .progress-bar-fill.blue  { background: #378ADD; }
+    .progress-bar-fill.blue { background: #378ADD; }
     .progress-bar-fill.orange { background: #e6a33a; }
-    .progress-label {
-      font-size: 0.7rem;
-      color: #555;
-      margin-top: 5px;
-    }
-
-    .charts-row {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 16px;
-    }
-    .chart-card {
-      background: #1a1d27;
-      border: 1px solid #2a2d3a;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .chart-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #555;
-      margin-bottom: 14px;
-    }
-    .donut-wrapper {
-      position: relative;
-      width: 160px;
-      height: 160px;
-      margin: 0 auto;
-    }
-    .donut-center {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      pointer-events: none;
-    }
-    .donut-center .pct {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .donut-center .sub {
-      font-size: 0.65rem;
-      color: #555;
-    }
-    .donut-legend {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 12px;
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      color: #b0aead;
-    }
-    .legend-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .fibo-chart-wrapper {
-      position: relative;
-      height: 200px;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-    .stat-mini {
-      background: #1a1d27;
-      border: 1px solid #2a2d3a;
-      border-radius: 12px;
-      padding: 14px 16px;
-      text-align: center;
-    }
-    .stat-mini .val {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 4px;
-    }
-    .stat-mini .lbl {
-      font-size: 0.68rem;
-      color: #555;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-    }
-
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      .charts-row { grid-template-columns: 1fr; }
-    }
+    .progress-label { font-size: 0.7rem; color: #555; margin-top: 5px; }
+    .charts-row { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+    .chart-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 14px; padding: 18px; }
+    .chart-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #555; margin-bottom: 14px; }
+    .donut-wrapper { position: relative; width: 160px; height: 160px; margin: 0 auto; }
+    .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+    .donut-center .pct { font-size: 1.4rem; font-weight: 800; color: #fff; }
+    .donut-center .sub { font-size: 0.65rem; color: #555; }
+    .donut-legend { display: flex; justify-content: center; gap: 16px; margin-top: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #b0aead; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .fibo-chart-wrapper { position: relative; height: 200px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat-mini { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 12px; padding: 14px 16px; text-align: center; }
+    .stat-mini .val { font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .stat-mini .lbl { font-size: 0.68rem; color: #555; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .charts-row { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+
+<div class="save-toast" id="saveToast">✓ Sauvegardé</div>
 
 <header>
   <span style="font-size:1.8rem">🐳</span>
@@ -321,11 +76,9 @@
 </header>
 
 <div class="layout">
-
-  <!-- ====== LEFT PANEL ====== -->
+  <!-- LEFT PANEL -->
   <div class="panel">
     <div class="panel-title">⚙️ Paramètres</div>
-
     <div class="slider-group">
       <div class="slider-label">
         <span>Capital déployé</span>
@@ -333,7 +86,6 @@
       </div>
       <input type="range" id="capitalSlider" min="0" max="20000" step="50" value="16146">
     </div>
-
     <div class="slider-group">
       <div class="slider-label">
         <span>BTC Coffre (actuel $)</span>
@@ -341,7 +93,6 @@
       </div>
       <input type="range" id="coffreSlider" min="0" max="4000" step="10" value="569">
     </div>
-
     <div class="slider-group">
       <div class="slider-label">
         <span>DCA hebdomadaire</span>
@@ -349,50 +100,35 @@
       </div>
       <input type="range" id="dcaSlider" min="40" max="500" step="10" value="150">
     </div>
-
     <hr class="divider">
-
     <div class="fibo-label">📐 Niveaux Fibo DVA</div>
     <div id="fiboToggles"></div>
   </div>
 
-  <!-- ====== RIGHT PANEL ====== -->
+  <!-- RIGHT PANEL -->
   <div class="right-col">
-
-    <!-- Metric cards row -->
     <div class="cards-row">
       <div class="card">
         <div class="card-label">🏦 Coffre</div>
         <div class="card-value green" id="coffreAmt">569 $</div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill green" id="coffre-bar" style="width:0%"></div>
-        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill green" id="coffre-bar" style="width:0%"></div></div>
         <div class="progress-label" id="coffre-pct">0 % de l'objectif 4 000 $</div>
       </div>
-
       <div class="card">
         <div class="card-label">📈 DVA placé</div>
         <div class="card-value blue" id="dvaAmt">0 $</div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill blue" id="dva-bar" style="width:0%"></div>
-        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill blue" id="dva-bar" style="width:0%"></div></div>
         <div class="progress-label" id="dva-pct">0 % du DVA total</div>
       </div>
-
       <div class="card">
         <div class="card-label">⏳ Semaines restantes</div>
         <div class="card-value orange" id="weeksAmt">—</div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill orange" id="weeks-bar" style="width:0%"></div>
-        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill orange" id="weeks-bar" style="width:0%"></div></div>
         <div class="progress-label" id="weeks-sub">pour remplir le Coffre</div>
       </div>
     </div>
 
-    <!-- Charts row -->
     <div class="charts-row">
-
-      <!-- Donut chart -->
       <div class="chart-card">
         <div class="chart-title">Répartition Capital</div>
         <div class="donut-wrapper">
@@ -403,32 +139,17 @@
           </div>
         </div>
         <div class="donut-legend">
-          <div class="legend-item">
-            <div class="legend-dot" style="background:#1D9E75"></div>
-            <span>Coffre</span>
-          </div>
-          <div class="legend-item">
-            <div class="legend-dot" style="background:#378ADD"></div>
-            <span>DVA</span>
-          </div>
-          <div class="legend-item">
-            <div class="legend-dot" style="background:#2e3140"></div>
-            <span>Libre</span>
-          </div>
+          <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div><span>Coffre</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div><span>DVA</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2e3140"></div><span>Libre</span></div>
         </div>
       </div>
-
-      <!-- Fibo bar chart -->
       <div class="chart-card">
         <div class="chart-title">📐 DVA Fibo — Déploiement</div>
-        <div class="fibo-chart-wrapper">
-          <canvas id="fiboChart"></canvas>
-        </div>
+        <div class="fibo-chart-wrapper"><canvas id="fiboChart"></canvas></div>
       </div>
-
     </div>
 
-    <!-- Stats mini -->
     <div class="stats-row">
       <div class="stat-mini">
         <div class="val" id="statTopup" style="color:#e6a33a">—</div>
@@ -443,82 +164,140 @@
         <div class="lbl">Capital libre (non alloué)</div>
       </div>
     </div>
-
   </div>
 </div>
 
 <script>
-  // ─── CONSTANTS ──────────────────────────────────────────────────────────────
+  // ─── CONSTANTS ────────────────────────────────────────────────────────────
   const GREEN  = '#1D9E75';
   const BLUE   = '#378ADD';
   const GRAY   = '#2e3140';
   const ORANGE = '#e6a33a';
   const COFFRE_TARGET = 4000;
+  const LS_KEY = 'btc_dashboard_state';
 
-  // Fibo levels — valeurs réelles de la DB Triggers Notion (27/04/2026)
   const FIBODATA = [
-    { label: 'Fibo 0.618', amount: 2400,  pct: '15 %', btc: 69000, placed: true  },
-    { label: 'Fibo 0.786', amount: 4800,  pct: '30 %', btc: 61000, placed: true  },
-    { label: 'Fibo 1.0',   amount: 5600,  pct: '35 %', btc: 51000, placed: true  },
-    { label: 'Fibo 1.1+',  amount: 3200,  pct: '20 %', btc: 46000, placed: false },
+    { label: 'Fibo 0.618', amount: 2400, pct: '15 %', btc: 69000, placed: true  },
+    { label: 'Fibo 0.786', amount: 4800, pct: '30 %', btc: 61000, placed: true  },
+    { label: 'Fibo 1.0',   amount: 5600, pct: '35 %', btc: 51000, placed: true  },
+    { label: 'Fibo 1.1+',  amount: 3200, pct: '20 %', btc: 46000, placed: false },
   ];
 
-  // ─── DATE ───────────────────────────────────────────────────────────────────
+  // ─── AUTO-SAVE ────────────────────────────────────────────────────────────
+  let _toastTimer = null;
+
+  function showToast() {
+    const t = document.getElementById('saveToast');
+    t.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  function saveState() {
+    const state = {
+      capital: document.getElementById('capitalSlider').value,
+      coffre:  document.getElementById('coffreSlider').value,
+      dca:     document.getElementById('dcaSlider').value,
+      fibo:    FIBODATA.map(f => f.placed),
+    };
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      showToast();
+    } catch (e) { /* quota exceeded – silent fail */ }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+
+      if (s.capital !== undefined) {
+        document.getElementById('capitalSlider').value = s.capital;
+        document.getElementById('capitalVal').textContent = fmt(+s.capital);
+      }
+      if (s.coffre !== undefined) {
+        document.getElementById('coffreSlider').value = s.coffre;
+        document.getElementById('coffreVal').textContent = fmt(+s.coffre);
+      }
+      if (s.dca !== undefined) {
+        document.getElementById('dcaSlider').value = s.dca;
+        document.getElementById('dcaVal').textContent = fmt(+s.dca);
+      }
+      if (Array.isArray(s.fibo)) {
+        s.fibo.forEach((placed, i) => {
+          if (i < FIBODATA.length) {
+            FIBODATA[i].placed = placed;
+            const btn = document.getElementById('fiboBtn' + i);
+            if (btn) {
+              btn.className = 'toggle-btn ' + (placed ? 'placed' : 'not-placed');
+              btn.textContent = placed ? '✓ Placé' : '○ Non placé';
+            }
+          }
+        });
+      }
+    } catch (e) { /* corrupt data – silent fail */ }
+  }
+
+  // ─── DATE ─────────────────────────────────────────────────────────────────
   const today = new Date();
   document.getElementById('headerDate').textContent =
     today.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  // ─── FIBO TOGGLES ───────────────────────────────────────────────────────────
+  // ─── FIBO TOGGLES ─────────────────────────────────────────────────────────
   const togglesContainer = document.getElementById('fiboToggles');
   FIBODATA.forEach((f, i) => {
     const row = document.createElement('div');
     row.className = 'fibo-row';
-    row.innerHTML = `
-      <span class="fibo-name">${f.label.replace('Fibo ', '')}</span>
-      <span class="fibo-amount">${f.amount.toLocaleString('fr-FR')} $ <span style="color:#444;font-size:0.7rem">· ${f.pct} · ${f.btc.toLocaleString('fr-FR')} $</span></span>
-      <button class="toggle-btn ${f.placed ? 'placed' : 'not-placed'}"
-              id="fiboBtn${i}"
-              onclick="toggleFibo(${i})">
-        ${f.placed ? '✓ Placé' : '○ Non placé'}
-      </button>`;
+    row.innerHTML =
+      '<span class="fibo-name">' + f.label.replace('Fibo ', '') + '</span>' +
+      '<span class="fibo-amount">' + f.amount.toLocaleString('fr-FR') + ' $ ' +
+        '<span style="color:#444;font-size:0.7rem">· ' + f.pct + ' · ' + f.btc.toLocaleString('fr-FR') + ' $</span>' +
+      '</span>' +
+      '<button class="toggle-btn ' + (f.placed ? 'placed' : 'not-placed') + '" id="fiboBtn' + i + '" onclick="toggleFibo(' + i + ')">' +
+        (f.placed ? '✓ Placé' : '○ Non placé') +
+      '</button>';
     togglesContainer.appendChild(row);
   });
 
   function toggleFibo(i) {
     FIBODATA[i].placed = !FIBODATA[i].placed;
-    const btn = document.getElementById(`fiboBtn${i}`);
-    btn.className = `toggle-btn ${FIBODATA[i].placed ? 'placed' : 'not-placed'}`;
+    const btn = document.getElementById('fiboBtn' + i);
+    btn.className = 'toggle-btn ' + (FIBODATA[i].placed ? 'placed' : 'not-placed');
     btn.textContent = FIBODATA[i].placed ? '✓ Placé' : '○ Non placé';
+    saveState();
     updateAll();
   }
 
-  // ─── SLIDERS ────────────────────────────────────────────────────────────────
+  // ─── SLIDERS ──────────────────────────────────────────────────────────────
   const capitalSlider = document.getElementById('capitalSlider');
   const coffreSlider  = document.getElementById('coffreSlider');
   const dcaSlider     = document.getElementById('dcaSlider');
 
-  function fmt(n) {
-    return Math.round(n).toLocaleString('fr-FR') + ' $';
-  }
-
+  function fmt(n) { return Math.round(n).toLocaleString('fr-FR') + ' $'; }
   function getCapital() { return +capitalSlider.value; }
-  function getCoffre()  { return +coffreSlider.value;  }
-  function getDca()     { return +dcaSlider.value;     }
+  function getCoffre()  { return +coffreSlider.value; }
+  function getDca()     { return +dcaSlider.value; }
 
   capitalSlider.addEventListener('input', () => {
     document.getElementById('capitalVal').textContent = fmt(getCapital());
     updateAll();
   });
+  capitalSlider.addEventListener('change', saveState);
+
   coffreSlider.addEventListener('input', () => {
     document.getElementById('coffreVal').textContent = fmt(getCoffre());
     updateAll();
   });
+  coffreSlider.addEventListener('change', saveState);
+
   dcaSlider.addEventListener('input', () => {
     document.getElementById('dcaVal').textContent = fmt(getDca());
     updateAll();
   });
+  dcaSlider.addEventListener('change', saveState);
 
-  // ─── DONUT CHART ────────────────────────────────────────────────────────────
+  // ─── DONUT CHART ──────────────────────────────────────────────────────────
   const donutCtx = document.getElementById('donutChart').getContext('2d');
   const donutC = new Chart(donutCtx, {
     type: 'doughnut',
@@ -533,16 +312,15 @@
     },
     options: {
       cutout: '72%',
-      plugins: { legend: { display: false }, tooltip: {
-        callbacks: {
-          label: ctx => ` ${ctx.label}: ${Math.round(ctx.raw).toLocaleString('fr-FR')} $`
-        }
-      }},
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + Math.round(ctx.raw).toLocaleString('fr-FR') + ' $' } }
+      },
       animation: { duration: 250 }
     }
   });
 
-  // ─── FIBO BAR CHART ─────────────────────────────────────────────────────────
+  // ─── FIBO BAR CHART ───────────────────────────────────────────────────────
   const fiboCtx = document.getElementById('fiboChart').getContext('2d');
   const fiboC = new Chart(fiboCtx, {
     type: 'bar',
@@ -562,32 +340,21 @@
       maintainAspectRatio: false,
       plugins: {
         legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: ctx => ` ${Math.round(ctx.raw).toLocaleString('fr-FR')} $`
-          }
-        }
+        tooltip: { callbacks: { label: ctx => ' ' + Math.round(ctx.raw).toLocaleString('fr-FR') + ' $' } }
       },
       scales: {
-        x: {
-          grid: { color: '#2a2d3a' },
-          ticks: { color: '#555', font: { size: 10 } }
-        },
-        y: {
-          grid: { display: false },
-          ticks: { color: '#b0aead', font: { size: 11 } }
-        }
+        x: { grid: { color: '#2a2d3a' }, ticks: { color: '#555', font: { size: 10 } } },
+        y: { grid: { display: false }, ticks: { color: '#b0aead', font: { size: 11 } } }
       },
       animation: { duration: 200 }
     }
   });
 
-  // ─── UPDATE ALL ─────────────────────────────────────────────────────────────
+  // ─── UPDATE ALL ───────────────────────────────────────────────────────────
   function updateAll() {
-    const capital = getCapital();
-    const coffre  = getCoffre();
-    const dca     = getDca();
-
+    const capital   = getCapital();
+    const coffre    = getCoffre();
+    const dca       = getDca();
     const dvaTotal  = FIBODATA.reduce((s, f) => s + f.amount, 0);
     const dvaPlaced = FIBODATA.filter(f => f.placed).reduce((s, f) => s + f.amount, 0);
     const topup     = Math.max(0, COFFRE_TARGET - coffre);
@@ -595,39 +362,34 @@
     const weeks     = dca > 0 ? topup / dca : Infinity;
     const coffrePct = Math.min(100, (coffre / COFFRE_TARGET) * 100);
     const dvaPct    = dvaTotal > 0 ? Math.min(100, (dvaPlaced / dvaTotal) * 100) : 0;
-    const weeksPct  = Math.min(100, (weeks / 52) * 100); // relative to 1 year
+    const weeksPct  = Math.min(100, (weeks / 52) * 100);
 
-    // Cards
     document.getElementById('coffreAmt').textContent  = fmt(coffre);
     document.getElementById('dvaAmt').textContent     = fmt(dvaPlaced);
-    document.getElementById('weeksAmt').textContent   = isFinite(weeks) ? `${Math.ceil(weeks)} sem.` : '∞';
-
+    document.getElementById('weeksAmt').textContent   = isFinite(weeks) ? Math.ceil(weeks) + ' sem.' : '∞';
     document.getElementById('coffre-bar').style.width = coffrePct + '%';
-    document.getElementById('coffre-pct').textContent = `${Math.round(coffrePct)} % de l'objectif ${COFFRE_TARGET.toLocaleString('fr-FR')} $`;
+    document.getElementById('coffre-pct').textContent = Math.round(coffrePct) + " % de l'objectif " + COFFRE_TARGET.toLocaleString('fr-FR') + ' $';
     document.getElementById('dva-bar').style.width    = dvaPct + '%';
-    document.getElementById('dva-pct').textContent    = `${Math.round(dvaPct)} % du DVA total`;
+    document.getElementById('dva-pct').textContent    = Math.round(dvaPct) + ' % du DVA total';
     document.getElementById('weeks-bar').style.width  = Math.max(2, 100 - weeksPct) + '%';
-    document.getElementById('weeks-sub').textContent  = `pour remplir le Coffre @ ${dca} $/sem.`;
+    document.getElementById('weeks-sub').textContent  = 'pour remplir le Coffre @ ' + dca + ' $/sem.';
 
-    // Donut center
     document.getElementById('donut-pct').textContent = Math.round(coffrePct) + '%';
 
-    // Donut data
     const libre = Math.max(0, capital - coffre - dvaPlaced);
     donutC.data.datasets[0].data = [coffre, dvaPlaced, libre];
     donutC.update('none');
 
-    // Fibo bar colors
     fiboC.data.datasets[0].backgroundColor = FIBODATA.map(f => f.placed ? GREEN : GRAY);
     fiboC.update('none');
 
-    // Mini stats
     document.getElementById('statTopup').textContent     = fmt(topup);
     document.getElementById('statDvaPlaced').textContent = fmt(dvaPlaced);
     document.getElementById('statCapLeft').textContent   = fmt(capLeft);
   }
 
-  // Init
+  // ─── INIT ─────────────────────────────────────────────────────────────────
+  loadState();
   updateAll();
 </script>
 </body>
